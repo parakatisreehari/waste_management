@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Waste Management</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background-color: #e8f5e9;
+    padding: 30px;
+}
+h1 {
+    color: green;
+}
+input {
+    width: 300px;
+    padding: 12px;
+    border: 2px solid green;
+    border-radius: 5px;
+}
+button {
+    padding: 12px;
+    background-color: lightgreen;
+    border: none;
+    cursor: pointer;
+}
+button:hover {
+    background-color: green;
+    color: white;
+}
+#result {
+    margin: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Smart Waste Management</h1>
+<h3>RRR - Reduce, Reuse, Recycle</h3>
+
+<p>Enter waste items separated by commas:</p>
+
+<input id="waste" placeholder="clothes, plastic, paper">
+
+<button onclick="suggest()">Get Suggestions</button>
+
+<div id="result"></div>
+
+<script>
+async function suggest() {
+
+    let waste = document.getElementById("waste").value.trim();
+    let result = document.getElementById("result");
+
+    if (waste === "") {
+        result.innerHTML = "Please enter waste items.";
+        return;
+    }
+
+    result.innerHTML = "Loading suggestions...";
+
+    try {
+
+        let response = await fetch("/suggest", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                waste: waste
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        let data = await response.json();
+
+        result.innerHTML = "";
+
+        data.suggestions.forEach(function(item) {
+
+            let p = document.createElement("p");
+            p.textContent = item;
+            result.appendChild(p);
+
+        });
+
+    } catch (error) {
+
+        result.innerHTML = "Backend connection error.";
+        console.log(error);
+
+    }
+}
+</script>
+
+</body>
+</html>
